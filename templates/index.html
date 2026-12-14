@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car MSRP Predictor</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+</head>
+<body>
+
+<div class="container">
+    <h1>Car Price (MSRP) Predictor</h1>
+    <form id="predictForm">
+        <div class="grid">
+            <div class="form-group">
+                <label>Make</label>
+                <select name="make">
+                    <option value="chevrolet">Chevrolet</option>
+                    <option value="ford">Ford</option>
+                    <option value="volkswagen">Volkswagen</option>
+                    <option value="toyota">Toyota</option>
+                    <option value="dodge">Dodge</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Year</label>
+                <input type="number" name="year" value="2015" min="1990" max="2026" required>
+            </div>
+
+            <div class="form-group">
+                <label>Engine HP</label>
+                <input type="number" name="engine_hp" value="240" required>
+            </div>
+
+            <div class="form-group">
+                <label>Engine Cylinders</label>
+                <input type="number" name="engine_cylinders" value="4" required>
+            </div>
+
+            <div class="form-group">
+                <label>Highway MPG</label>
+                <input type="number" name="highway_mpg" value="28" required>
+            </div>
+
+            <div class="form-group">
+                <label>City MPG</label>
+                <input type="number" name="city_mpg" value="20" required>
+            </div>
+
+            <div class="form-group">
+                <label>Number of Doors</label>
+                <select name="number_of_doors">
+                    <option value="4">4 Doors</option>
+                    <option value="2">2 Doors</option>
+                    <option value="3">3 Doors</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Popularity Score</label>
+                <input type="number" name="popularity" value="1385" required>
+            </div>
+
+            <div class="form-group">
+                <label>Fuel Type</label>
+                <select name="engine_fuel_type">
+                    <option value="regular_unleaded">Regular Unleaded</option>
+                    <option value="premium_unleaded_(required)">Premium Unleaded (Required)</option>
+                    <option value="premium_unleaded_(recommended)">Premium Unleaded (Recommended)</option>
+                    <option value="flex-fuel_(unleaded/e85)">Flex-Fuel (Unleaded/E85)</option>
+                    <option value="diesel">Diesel</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Transmission</label>
+                <select name="transmission_type">
+                    <option value="automatic">Automatic</option>
+                    <option value="manual">Manual</option>
+                    <option value="automated_manual">Automated Manual</option>
+                    <option value="direct_drive">Direct Drive</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Driven Wheels</label>
+                <select name="driven_wheels">
+                    <option value="front_wheel_drive">Front Wheel Drive</option>
+                    <option value="rear_wheel_drive">Rear Wheel Drive</option>
+                    <option value="all_wheel_drive">All Wheel Drive</option>
+                    <option value="four_wheel_drive">Four Wheel Drive</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Market Category</label>
+                <select name="market_category">
+                    <option value="crossover">Crossover</option>
+                    <option value="flex_fuel">Flex Fuel</option>
+                    <option value="luxury">Luxury</option>
+                    <option value="luxury,performance">Luxury, Performance</option>
+                    <option value="hatchback">Hatchback</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Vehicle Size</label>
+                <select name="vehicle_size">
+                    <option value="compact">Compact</option>
+                    <option value="midsize">Midsize</option>
+                    <option value="large">Large</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Vehicle Style</label>
+                <select name="vehicle_style">
+                    <option value="sedan">Sedan</option>
+                    <option value="4dr_suv">4dr SUV</option>
+                    <option value="coupe">Coupe</option>
+                    <option value="convertible">Convertible</option>
+                    <option value="4dr_hatchback">4dr Hatchback</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit">Predict Price</button>
+    </form>
+
+    <div class="result" id="resultBox">
+        <p style="margin: 0 0 4px 0; font-size: 14px; color: #4a5568;">Estimated MSRP</p>
+        <h2 id="priceOutput">$0.00</h2>
+    </div>
+</div>
+
+<script>
+    document.getElementById('predictForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(e.target);
+        const payload = {};
+        
+        // Convert numeric fields to numbers
+        const numericFields = ['year', 'engine_hp', 'engine_cylinders', 'highway_mpg', 'city_mpg', 'number_of_doors', 'popularity'];
+        
+        formData.forEach((value, key) => {
+            payload[key] = numericFields.includes(key) ? Number(value) : value;
+        });
+
+        const response = await fetch('/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        document.getElementById('priceOutput').textContent = '$' + data.predicted_msrp.toLocaleString();
+        document.getElementById('resultBox').style.display = 'block';
+    });
+</script>
+
+</body>
+</html>
